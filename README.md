@@ -28,14 +28,16 @@ python server.py reject ID_СООБЩЕНИЯ
 
 Отклонить можно и уже опубликованное сообщение. Изменения видны после обновления страницы или повторного включения слоя сообщений. Чтобы сохранить сообщения при переносе сайта, перенесите файл SQLite при остановленном сервере. База находится за пределами каталога `public/`.
 
-### Подключение публичной формы
+### Публикация карты и формы в Cloudflare
 
-GitHub Pages не запускает Python. В `cloudflare/` лежит отдельный API для Cloudflare Workers и база D1. Публичные запросы получают только одобренные записи; новые сообщения попадают в закрытую очередь базы.
+В `cloudflare/` находится конфигурация Cloudflare Workers: Worker раздаёт файлы карты из `public/` и принимает сообщения по тому же адресу. Сообщения хранятся в D1. Публичные запросы получают только одобренные записи; новые сообщения попадают в закрытую очередь базы.
 
 1. Войдите в Cloudflare через `npx wrangler login`. В каталоге `cloudflare/` создайте базу: `npx wrangler d1 create stavropol-sidewalk-reports`.
-2. Скопируйте `wrangler.example.toml` в `wrangler.toml`, впишите полученный ID базы. `ALLOWED_ORIGIN` должен совпадать с адресом сайта без пути.
+2. Скопируйте `wrangler.example.toml` в `wrangler.toml` и впишите полученный ID базы.
 3. Примените схему: `npx wrangler d1 execute stavropol-sidewalk-reports --remote --file=schema.sql`. Разверните API: `npx wrangler deploy`.
-4. В `public/index.html` укажите полный HTTPS-адрес Worker с `/api/reports` в `meta[name="reports-api"]` и заново опубликуйте `public/` в ветке `gh-pages`. При запуске Python-сервера для локальной базы оставьте поле пустым.
+4. Откройте адрес `workers.dev`, который выдаст Cloudflare. Карта и форма будут на одном домене. Для этого варианта оставьте `meta[name="reports-api"]` пустым.
+
+Если форма нужна и на старом адресе GitHub Pages, для его копии сайта укажите полный HTTPS-адрес Worker с `/api/reports` в `meta[name="reports-api"]`. В конфигурации Worker задайте `ALLOWED_ORIGIN` как адрес GitHub Pages без пути и заново опубликуйте ветку `gh-pages`.
 
 Модерация через консоль D1 в Cloudflare:
 

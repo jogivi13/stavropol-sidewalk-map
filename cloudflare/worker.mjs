@@ -42,13 +42,14 @@ async function readReport(request) {
 
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
     const origin = request.headers.get('Origin');
-    const allowed = origin === env.ALLOWED_ORIGIN;
+    const allowed = !!origin && (origin === url.origin || origin === env.ALLOWED_ORIGIN);
     const headers = { 'Cache-Control': 'no-store', Vary: 'Origin' };
     if (allowed) headers['Access-Control-Allow-Origin'] = origin;
     const json = (body, status = 200) => Response.json(body, { status, headers });
 
-    if (new URL(request.url).pathname !== '/api/reports') {
+    if (url.pathname !== '/api/reports') {
       return json({ error: 'Страница не найдена.' }, 404);
     }
     if (origin && !allowed) return json({ error: 'Откройте форму на сайте карты.' }, 403);
