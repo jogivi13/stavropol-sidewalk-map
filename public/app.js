@@ -36,7 +36,11 @@ let picked;
 
 async function getJSON(url) {
   const response = await fetch(url);
-  if (!response.ok) throw new Error('Не удалось получить данные.');
+  if (!response.ok) {
+    const error = new Error('Не удалось получить данные.');
+    error.status = response.status;
+    throw error;
+  }
   return response.json();
 }
 
@@ -181,7 +185,7 @@ function drawTheme() {
   }[mode]));
   const entries = Object.entries(palette[mode]);
   if (mode === 'load') entries.push(['Места притяжения', '#333d57']);
-  if (byId('community').checked) entries.push(['Сообщения жителей', reportColor]);
+  if (reportCount !== null && byId('community').checked) entries.push(['Сообщения жителей', reportColor]);
   for (const [label, color] of entries) {
     const row = node('div');
     const swatch = node('i', '', color === reportColor ? 'swatch report' : 'swatch');
@@ -247,9 +251,9 @@ function drawTheme() {
 function updateNumbers() {
   const observations = data?.observations.features.length ?? '—';
   const priorities = data?.cells.features.filter(f => f.properties.priorityCode > 0).length ?? '—';
-  byId('numbers').replaceChildren(...[
-    [observations, 'Наблюдения'], [priorities, 'Зоны осмотра'], [reportCount ?? '—', 'Сообщения жителей'],
-  ].map(([value, label]) => {
+  const rows = [[observations, 'Наблюдения'], [priorities, 'Зоны осмотра']];
+  if (reportCount !== null) rows.push([reportCount, 'Сообщения жителей']);
+  byId('numbers').replaceChildren(...rows.map(([value, label]) => {
     const block = node('div');
     block.append(node('strong', String(value)), node('span', label));
     return block;
@@ -421,4 +425,10 @@ getJSON('data/network.json').then(source => L.geoJSON(source, {
   byId('network').disabled = true;
   notice('Не удалось загрузить пешеходную сеть.');
 });
-loadReports().catch(() => notice('Сервер сообщений жителей недоступен.'));
+loadReports().then(() => {
+  byId('report-button').hidden = false;
+  byId('community-option').hidden = false;
+  drawTheme();
+}).catch(error => {
+  if (error.status !== 404) notice('Сервер сообщений жителей недоступен.');
+});
