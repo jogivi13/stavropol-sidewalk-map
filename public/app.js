@@ -2,6 +2,7 @@ const byId = id => document.getElementById(id);
 const reportConfig = document.querySelector('meta[name="reports-api"]');
 const remoteReportsApi = reportConfig?.dataset.origin === location.origin ? reportConfig.content : '';
 const reportsApi = remoteReportsApi || 'api/reports';
+const reportTimeoutMs = 10000;
 const center = [45.043, 41.958];
 const map = L.map('map', { zoomControl: false, preferCanvas: true, zoomSnap: 0.25 }).setView(center, 12);
 L.control.zoom({ position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' }).addTo(map);
@@ -37,8 +38,8 @@ let reportCount = null;
 let picking = false;
 let picked;
 
-async function getJSON(url) {
-  const response = await fetch(url);
+async function getJSON(url, options) {
+  const response = await fetch(url, options);
   if (!response.ok) {
     const error = new Error('Не удалось получить данные.');
     error.status = response.status;
@@ -264,7 +265,7 @@ function updateNumbers() {
 }
 
 async function loadReports() {
-  const reports = await getJSON(reportsApi);
+  const reports = await getJSON(reportsApi, { signal: AbortSignal.timeout(reportTimeoutMs) });
   community.clearLayers();
   for (const p of reports) {
     L.circleMarker([p.lat, p.lon], {
@@ -338,12 +339,17 @@ reportForm.addEventListener('submit', async event => {
     kind: reportForm.elements.kind.value, description: reportForm.elements.description.value.trim(),
   };
   const submit = reportForm.querySelector('button[type="submit"]');
+  if (submit.disabled) return;
+  const submitLabel = submit.textContent;
   submit.disabled = true;
+  submit.textContent = 'Отправляем…';
   byId('close-report').disabled = true;
   byId('form-error').textContent = '';
+  const signal = AbortSignal.timeout(reportTimeoutMs);
   try {
     const response = await fetch(reportsApi, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+      signal,
     });
     const result = await response.json();
     if (!response.ok) {
@@ -353,9 +359,12 @@ reportForm.addEventListener('submit', async event => {
     reportDialog.close();
     notice(`Сообщение № ${result.id} отправлено на проверку.`);
   } catch {
-    byId('form-error').textContent = 'Сервер сообщений недоступен. Попробуйте позже.';
+    byId('form-error').textContent = signal.aborted
+      ? 'Сервер не ответил за 10 секунд. Не удалось подтвердить отправку. Описание осталось в форме.'
+      : 'Не удалось связаться с сервером сообщений. Описание осталось в форме.';
   } finally {
     submit.disabled = false;
+    submit.textContent = submitLabel;
     byId('close-report').disabled = false;
   }
 });
@@ -434,5 +443,7 @@ loadReports().then(() => {
   byId('community-option').hidden = false;
   drawTheme();
 }).catch(error => {
-  if (remoteReportsApi || error.status !== 404) notice('Не удалось связаться с сервером сообщений. Карта доступна.');
+  if (!picking && !reportDialog.open && (remoteReportsApi || error.status !== 404)) {
+    notice('Не удалось связаться с сервером сообщений. Карта доступна.');
+  }
 });
