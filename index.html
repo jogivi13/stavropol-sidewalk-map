@@ -20,7 +20,7 @@
       </svg>
       <span>Шаг по городу<small>Карта тротуаров Ставрополя</small></span>
     </a>
-    <button class="action" id="report-button">
+    <button class="action" id="report-button" hidden>
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
       </svg>
@@ -38,7 +38,7 @@
         <label><input type="radio" name="mode" value="load"><span>Пешеходная нагрузка</span></label>
         <label><input type="radio" name="mode" value="priority"><span>Приоритет осмотра</span></label>
       </fieldset>
-      <label class="toggle"><input type="checkbox" id="community" checked> Сообщения жителей</label>
+      <label class="toggle" id="community-option" hidden><input type="checkbox" id="community" checked> Сообщения жителей</label>
       <label class="toggle"><input type="checkbox" id="network"> Пешеходные дорожки</label>
       <p class="caption" id="mode-note"></p>
       <button class="text-button" id="unmapped-button">Наблюдения без координат</button>

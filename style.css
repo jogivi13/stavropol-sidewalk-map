@@ -60,6 +60,7 @@ h1 span { display: block; }
   gap: 9px; padding: 11px 0; margin-bottom: 17px; border-block: 1px solid var(--edge);
 }
 .numbers div { font-size: 11px; color: var(--muted); line-height: 1.25; }
+.numbers:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, 1fr); }
 .numbers strong { display: block; font-size: 23px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: var(--ink); margin-bottom: 4px; }
 .modes { border: 0; margin: 0 0 9px; padding: 7px 0 0; min-width: 0; }
 .modes legend { font-weight: 750; font-size: 15px; }
