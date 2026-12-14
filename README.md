@@ -2,7 +2,7 @@
 
 Сайт тротуаров Ставрополя: состояние покрытия, пешеходная нагрузка, приоритет осмотра и сообщения жителей. Нажмите на отметку, чтобы открыть описание и ссылки на источники, если они указаны в таблице.
 
-Публичная карта: <https://jogivi13.github.io/stavropol-sidewalk-map/>. На GitHub Pages доступны слои карты; приём сообщений работает при запуске Python-сервера.
+Публичная карта: <https://jogivi13.github.io/stavropol-sidewalk-map/>. GitHub Pages размещает карту; для публичного приёма сообщений нужно подключить API. При локальном запуске API обслуживает Python-сервер.
 
 ## Запуск
 
@@ -27,6 +27,25 @@ python server.py reject ID_СООБЩЕНИЯ
 ```
 
 Отклонить можно и уже опубликованное сообщение. Изменения видны после обновления страницы или повторного включения слоя сообщений. Чтобы сохранить сообщения при переносе сайта, перенесите файл SQLite при остановленном сервере. База находится за пределами каталога `public/`.
+
+### Подключение публичной формы
+
+GitHub Pages не запускает Python. В `cloudflare/` лежит отдельный API для Cloudflare Workers и база D1. Публичные запросы получают только одобренные записи; новые сообщения попадают в закрытую очередь базы.
+
+1. Войдите в Cloudflare через `npx wrangler login`. В каталоге `cloudflare/` создайте базу: `npx wrangler d1 create stavropol-sidewalk-reports`.
+2. Скопируйте `wrangler.example.toml` в `wrangler.toml`, впишите полученный ID базы. `ALLOWED_ORIGIN` должен совпадать с адресом сайта без пути.
+3. Примените схему: `npx wrangler d1 execute stavropol-sidewalk-reports --remote --file=schema.sql`. Разверните API: `npx wrangler deploy`.
+4. В `public/index.html` укажите полный HTTPS-адрес Worker с `/api/reports` в `meta[name="reports-api"]` и заново опубликуйте `public/` в ветке `gh-pages`. При запуске Python-сервера для локальной базы оставьте поле пустым.
+
+Модерация через консоль D1 в Cloudflare:
+
+```sql
+SELECT id, lat, lon, kind, description, created FROM reports
+WHERE status = 'pending' ORDER BY created;
+UPDATE reports SET status = 'approved' WHERE id = 'ID_СООБЩЕНИЯ';
+```
+
+Для отказа укажите `rejected` вместо `approved`. Локальная база SQLite и D1 хранят сообщения отдельно.
 
 ## Обновление слоёв
 

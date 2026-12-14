@@ -1,0 +1,17 @@
+name = "stavropol-sidewalk-reports"
+main = "worker.mjs"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://jogivi13.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stavropol-sidewalk-reports"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[ratelimits]]
+name = "REPORT_LIMIT"
+namespace_id = "17201"
+simple = { limit = 6, period = 60 }
