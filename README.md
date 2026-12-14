@@ -16,6 +16,41 @@ python server.py serve
 
 Для доступа из локальной сети запустите `python server.py serve --host 0.0.0.0` и передайте пользователям адрес компьютера в этой сети. Для доступа через интернет нужен сервер с постоянным диском и HTTPS-прокси (например, Caddy или Nginx); прокси должен передавать исходный заголовок `Host`. На открытой площадке задайте ограничения частоты запросов к `POST /api/reports` на прокси. GitHub Pages может публиковать статические файлы, но не запускает этот сервер.
 
+### Развёртывание без Cloudflare
+
+Шаблоны в `deploy/linux/` предназначены для VPS с Ubuntu 24.04 или Debian 12. Понадобится домен или поддомен, направленный на публичный IP сервера. Карта и форма будут доступны по одному HTTPS-адресу. Форма на VPS автоматически использует местный `/api/reports`.
+
+На сервере установите Python, Git, Nginx и Certbot, затем разверните сайт:
+
+```bash
+sudo apt update
+sudo apt install python3 git nginx certbot python3-certbot-nginx
+sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin stavropol-map
+sudo git clone https://github.com/jogivi13/stavropol-sidewalk-map.git /opt/stavropol-map
+cd /opt/stavropol-map
+sudo install -m 644 deploy/linux/stavropol-map.service /etc/systemd/system/stavropol-map.service
+sudo install -m 644 deploy/linux/nginx.conf /etc/nginx/sites-available/stavropol-map
+sudoedit /etc/nginx/sites-available/stavropol-map
+```
+
+Замените `map.example.ru` в настройках Nginx своим доменом. Затем включите сайт и HTTPS:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/stavropol-map /etc/nginx/sites-enabled/stavropol-map
+sudo systemctl daemon-reload
+sudo systemctl enable --now stavropol-map
+sudo nginx -t
+sudo systemctl reload nginx
+sudo certbot --nginx --redirect -d map.example.ru
+```
+
+В последней команде также укажите свой домен. Порты 80 и 443 должны быть доступны извне; порт 8000 используется только внутри VPS. База находится в `/var/lib/stavropol-map/reports.sqlite3`; обновление файлов из Git не перезаписывает её. Для модерации на VPS:
+
+```bash
+sudo -u stavropol-map python3 /opt/stavropol-map/server.py --db /var/lib/stavropol-map/reports.sqlite3 pending
+sudo -u stavropol-map python3 /opt/stavropol-map/server.py --db /var/lib/stavropol-map/reports.sqlite3 approve ID_СООБЩЕНИЯ
+```
+
 ## Сообщения жителей
 
 Посетитель нажимает «Сообщить о дефекте», выбирает место на карте и заполняет описание. Сообщение сохраняется в `reports.sqlite3` и до проверки видно только администратору через команды:

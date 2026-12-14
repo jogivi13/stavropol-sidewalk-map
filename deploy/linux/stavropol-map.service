@@ -1,0 +1,20 @@
+[Unit]
+Description=Stavropol sidewalk map
+After=network.target
+
+[Service]
+User=stavropol-map
+Group=stavropol-map
+WorkingDirectory=/opt/stavropol-map
+StateDirectory=stavropol-map
+StateDirectoryMode=0750
+ExecStart=/usr/bin/python3 /opt/stavropol-map/server.py --db /var/lib/stavropol-map/reports.sqlite3 serve --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
