@@ -1,5 +1,7 @@
 const byId = id => document.getElementById(id);
-const reportsApi = document.querySelector('meta[name="reports-api"]').content || 'api/reports';
+const reportConfig = document.querySelector('meta[name="reports-api"]');
+const remoteReportsApi = reportConfig?.dataset.origin === location.origin ? reportConfig.content : '';
+const reportsApi = remoteReportsApi || 'api/reports';
 const center = [45.043, 41.958];
 const map = L.map('map', { zoomControl: false, preferCanvas: true, zoomSnap: 0.25 }).setView(center, 12);
 L.control.zoom({ position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' }).addTo(map);
@@ -426,10 +428,11 @@ getJSON('data/network.json').then(source => L.geoJSON(source, {
   byId('network').disabled = true;
   notice('Не удалось загрузить пешеходную сеть.');
 });
+if (remoteReportsApi) byId('report-button').hidden = false;
 loadReports().then(() => {
   byId('report-button').hidden = false;
   byId('community-option').hidden = false;
   drawTheme();
 }).catch(error => {
-  if (error.status !== 404) notice('Сервер сообщений жителей недоступен.');
+  if (remoteReportsApi || error.status !== 404) notice('Не удалось связаться с сервером сообщений. Карта доступна.');
 });

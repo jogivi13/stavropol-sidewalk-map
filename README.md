@@ -2,7 +2,7 @@
 
 Сайт тротуаров Ставрополя: состояние покрытия, пешеходная нагрузка, приоритет осмотра и сообщения жителей. Нажмите на отметку, чтобы открыть описание и ссылки на источники, если они указаны в таблице.
 
-Публичная карта с формой сообщений: <https://stavropol-sidewalk-map.jogivi13.workers.dev/>. [Копия на GitHub Pages](https://jogivi13.github.io/stavropol-sidewalk-map/) позволяет просматривать карту. При локальном запуске сообщения принимает Python-сервер.
+Публичная карта: <https://jogivi13.github.io/stavropol-sidewalk-map/>. Форма на GitHub Pages отправляет сообщения в Cloudflare, туда же, куда отправляет [карта на Cloudflare](https://stavropol-sidewalk-map.jogivi13.workers.dev/). При локальном запуске сообщения принимает Python-сервер.
 
 ## Запуск
 
@@ -35,9 +35,9 @@ python server.py reject ID_СООБЩЕНИЯ
 1. Войдите в Cloudflare через `npx wrangler login`. В каталоге `cloudflare/` создайте базу: `npx wrangler d1 create stavropol-sidewalk-reports`.
 2. Скопируйте `wrangler.example.toml` в `wrangler.toml` и впишите полученный ID базы.
 3. Примените схему: `npx wrangler d1 execute stavropol-sidewalk-reports --remote --file=schema.sql`. Разверните API: `npx wrangler deploy`.
-4. Откройте адрес `workers.dev`, который выдаст Cloudflare. Карта и форма будут на одном домене. Для этого варианта оставьте `meta[name="reports-api"]` пустым.
+4. Откройте адрес `workers.dev`, который выдаст Cloudflare. Карта и форма будут на одном домене.
 
-Если форма нужна и на старом адресе GitHub Pages, для его копии сайта укажите полный HTTPS-адрес Worker с `/api/reports` в `meta[name="reports-api"]`. В конфигурации Worker задайте `ALLOWED_ORIGIN` как адрес GitHub Pages без пути и заново опубликуйте ветку `gh-pages`.
+Копия на GitHub Pages использует адрес Worker из `meta[name="reports-api"]`, только если адрес сайта совпадает с `data-origin`. В конфигурации Worker `ALLOWED_ORIGIN` должен совпадать с `data-origin`. После изменения опубликуйте ветку `gh-pages`. Если сеть не пропускает запросы к `workers.dev`, карта на GitHub Pages всё равно загрузится, но отправить сообщение не получится.
 
 Модерация через консоль D1 в Cloudflare:
 
