@@ -1,4 +1,5 @@
 const byId = id => document.getElementById(id);
+const reportsApi = document.querySelector('meta[name="reports-api"]').content || 'api/reports';
 const center = [45.043, 41.958];
 const map = L.map('map', { zoomControl: false, preferCanvas: true, zoomSnap: 0.25 }).setView(center, 12);
 L.control.zoom({ position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' }).addTo(map);
@@ -261,7 +262,7 @@ function updateNumbers() {
 }
 
 async function loadReports() {
-  const reports = await getJSON('api/reports');
+  const reports = await getJSON(reportsApi);
   community.clearLayers();
   for (const p of reports) {
     L.circleMarker([p.lat, p.lon], {
@@ -339,7 +340,7 @@ reportForm.addEventListener('submit', async event => {
   byId('close-report').disabled = true;
   byId('form-error').textContent = '';
   try {
-    const response = await fetch('api/reports', {
+    const response = await fetch(reportsApi, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     });
     const result = await response.json();
