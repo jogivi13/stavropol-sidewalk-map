@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fa">
+  <title>Шаг по городу — карта тротуаров Ставрополя</title>
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/leaflet.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./">
+      <svg class="brand-icon" viewBox="0 0 42 38" fill="none" aria-hidden="true">
+        <path d="M6 30h10V19h10V8h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="6" cy="30" r="3" fill="currentColor"/><circle cx="36" cy="8" r="3" fill="currentColor"/>
+        <path d="M7 17h7m14 13h7" stroke="currentColor" stroke-opacity=".42" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>Шаг по городу<small>Карта тротуаров Ставрополя</small></span>
+    </a>
+    <button class="action" id="report-button">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      Сообщить о дефекте
+    </button>
+  </header>
+  <main class="layout">
+    <aside class="sidebar" id="map-layers">
+      <h1>Тротуары <span>Ставрополя</span></h1>
+      <p class="intro">Нажмите на цветную линию или точку, чтобы открыть описание участка.</p>
+      <div class="numbers" id="numbers" aria-label="Сводка по данным"></div>
+      <fieldset class="modes">
+        <legend>Тема карты</legend>
+        <label><input type="radio" name="mode" value="condition" checked><span>Состояние покрытия</span></label>
+        <label><input type="radio" name="mode" value="load"><span>Пешеходная нагрузка</span></label>
+        <label><input type="radio" name="mode" value="priority"><span>Приоритет осмотра</span></label>
+      </fieldset>
+      <label class="toggle"><input type="checkbox" id="community" checked> Сообщения жителей</label>
+      <label class="toggle"><input type="checkbox" id="network"> Пешеходные дорожки</label>
+      <p class="caption" id="mode-note"></p>
+      <button class="text-button" id="unmapped-button">Наблюдения без координат</button>
+    </aside>
+    <section class="map-area" aria-label="Интерактивная карта">
+      <div id="map"></div>
+      <div class="map-label">
+        <svg viewBox="0 0 24 30" aria-hidden="true"><path d="m12 2 7 21-7-5-7 5z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m12 2 7 21-7-5z" fill="currentColor"/></svg>
+        <div><strong>Ставрополь</strong><small id="map-position"></small></div>
+      </div>
+      <a class="mobile-layers" href="#map-layers">Слои карты</a>
+      <div class="map-tools">
+        <button id="home-button" type="button" aria-label="Вернуться к виду города" title="Весь город">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="10" cy="10" r="2" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+      <div class="notice" id="map-notice" hidden>
+        <span id="notice-text" role="status"></span>
+        <button id="cancel-pick" type="button" hidden>Отмена</button>
+      </div>
+      <section class="map-key" aria-label="Условные обозначения" id="legend"></section>
+    </section>
+  </main>
+  <dialog id="report-dialog">
+    <form id="report-form">
+      <h2>Сообщить о дефекте</h2>
+      <p class="caption" id="coordinates"></p>
+      <label>Тип дефекта
+        <select name="kind" required>
+          <option value="">Выберите тип</option>
+          <option>Ямы и провалы</option><option>Разбитая плитка</option>
+          <option>Разрушенный асфальт</option><option>Другое</option>
+        </select>
+      </label>
+      <label>Что не так с тротуаром?
+        <textarea name="description" rows="4" required minlength="10" maxlength="500" placeholder="Например: плитка просела у входа в сквер со стороны улицы Ленина."></textarea>
+      </label>
+      <p class="caption">После проверки отметка появится на карте. Имя и контакты указывать не нужно.</p>
+      <p id="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="secondary" type="button" id="close-report">Отмена</button>
+        <button class="action" type="submit">Отправить</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="info-dialog">
+    <h2 id="info-title"></h2>
+    <div id="info-content"></div>
+    <form method="dialog" class="dialog-actions"><button class="secondary">Закрыть</button></form>
+  </dialog>
+</body>
+</html>
