@@ -7,6 +7,7 @@ const center = [45.043, 41.958];
 const map = L.map('map', { zoomControl: false, preferCanvas: true, zoomSnap: 0.25 }).setView(center, 12);
 L.control.zoom({ position: 'topright', zoomInTitle: 'Приблизить', zoomOutTitle: 'Отдалить' }).addTo(map);
 L.control.scale({ position: 'bottomright', imperial: false }).addTo(map);
+map.attributionControl.setPrefix(false);
 map.attributionControl.addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>');
 
 for (const [pane, z] of Object.entries({ base: 250, network: 320, theme: 410, reports: 450, draft: 460 })) {
